@@ -1,0 +1,29 @@
+{
+  "name": "syrian-currency-bot",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "deploy": "wrangler deploy",
+    "webhook:set": "node --env-file=.env scripts/webhook.mjs set",
+    "webhook:info": "node --env-file=.env scripts/webhook.mjs info",
+    "webhook:delete": "node --env-file=.env scripts/webhook.mjs delete"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "grammy": "^1.48.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.172.1"
+  }
+}
