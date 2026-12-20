@@ -7,3 +7,7 @@ binding = "DB"
 database_name = "hawwilha-db"
 database_id = "6d11c7f1-e9f6-4ce5-8c04-6e636bb27e17"
 migrations_dir = "migrations"
+
+# Price-alert check every 5 minutes (the free plan allows up to 5 cron triggers per account).
+[triggers]
+crons = ["*/5 * * * *"]

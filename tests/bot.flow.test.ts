@@ -15,7 +15,7 @@ describe("main menu", () => {
     const reply = findCall(calls, "sendMessage");
 
     expect(textOf(reply)).toContain("مرحباً بك في");
-    expect(callbackDataOf(reply)).toEqual(["m:conv", "m:rates", "m:calc", "m:help"]);
+    expect(callbackDataOf(reply)).toEqual(["m:conv", "m:rates", "m:calc", "m:alerts", "m:help"]);
   });
 
   it("menu buttons edit the current screen", async () => {

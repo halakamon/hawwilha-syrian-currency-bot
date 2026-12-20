@@ -1,3 +1,4 @@
+import { runAlertCheck, createTelegramNotifier } from "./alerts/alerts.scheduler";
 import { createBot } from "./bot";
 import { config } from "./config";
 import { createServices } from "./services";
@@ -21,12 +22,22 @@ async function main(): Promise<void> {
     { command: "start", description: "القائمة الرئيسية" },
     { command: "rates", description: "أسعار الصرف" },
     { command: "calc", description: "حاسبة العملات" },
+    { command: "alerts", description: "تنبيهات الأسعار" },
     { command: "help", description: "طريقة الاستخدام" },
     { command: "about", description: "عن البوت" },
   ]);
 
+  // Local stand-in for the Cloudflare Cron Trigger: check the alerts every 5 minutes.
+  const notifier = createTelegramNotifier(bot.api);
+  const timer = setInterval(() => {
+    void runAlertCheck({ alerts: services.alerts, exchange: services.exchange, notifier })
+      .then((summary) => console.log("alerts check:", JSON.stringify(summary)))
+      .catch(() => console.error("alerts check crashed"));
+  }, 5 * 60_000);
+
   // إيقاف نظيف عند Ctrl+C
   const stop = (): void => {
+    clearInterval(timer);
     void bot.stop();
   };
   process.once("SIGINT", stop);

@@ -1,3 +1,5 @@
+import { AlertsRepository } from "./alerts/alerts.repository";
+import { AlertsService } from "./alerts/alerts.service";
 import { RatesCache } from "./exchange/exchange.cache";
 import { fetchLatestRates } from "./exchange/exchange.api";
 import { ExchangeService } from "./exchange/exchange.service";
@@ -5,6 +7,7 @@ import type { D1DatabaseLike } from "./storage/database";
 
 export interface Services {
   exchange: ExchangeService;
+  alerts: AlertsService;
 }
 
 export interface ServicesConfig {
@@ -31,5 +34,7 @@ export function createServices(config: ServicesConfig): Services {
     ...(config.now ? { now: config.now } : {}),
   });
 
-  return { exchange };
+  const alerts = new AlertsService(new AlertsRepository(config.db), config.now);
+
+  return { exchange, alerts };
 }

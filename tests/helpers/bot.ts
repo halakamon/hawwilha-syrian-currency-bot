@@ -12,7 +12,8 @@ export interface SentCall {
 const BOT_ID = 999;
 
 // Builds the real bot with a mocked LiraScope API and a mocked Telegram API, then lets tests
-// feed it updates exactly like Telegram would.
+// feed it updates exactly like Telegram would. Pass a userId to act as a different Telegram user
+// (in a private chat the chat id equals the user id).
 export function createTestBot(fetchFn?: typeof fetch) {
   const fetchMock = vi.fn<typeof fetch>(
     fetchFn ?? (async () => jsonResponse(SAMPLE_API_RESPONSE)),
@@ -45,19 +46,22 @@ export function createTestBot(fetchFn?: typeof fetch) {
   });
 
   let updateId = 1;
-  const user = { id: 1, is_bot: false, first_name: "U" };
-  const chat = { id: 1, type: "private" as const };
-  const baseMessage = () => ({ message_id: updateId, date: 0, chat, from: user });
+  const baseMessage = (userId: number) => ({
+    message_id: updateId,
+    date: 0,
+    chat: { id: userId, type: "private" as const },
+    from: { id: userId, is_bot: false, first_name: `U${userId}` },
+  });
 
-  async function send(text: string, replyToText?: string) {
+  async function send(text: string, replyToText?: string, userId = 1) {
     calls.length = 0;
-    const message: Record<string, unknown> = { ...baseMessage(), text };
+    const message: Record<string, unknown> = { ...baseMessage(userId), text };
     if (text.startsWith("/")) {
       message.entities = [{ type: "bot_command", offset: 0, length: text.split(" ")[0]?.length ?? 0 }];
     }
     if (replyToText !== undefined) {
       message.reply_to_message = {
-        ...baseMessage(),
+        ...baseMessage(userId),
         from: { id: BOT_ID, is_bot: true, first_name: "Test" },
         text: replyToText,
       };
@@ -66,22 +70,22 @@ export function createTestBot(fetchFn?: typeof fetch) {
     return [...calls];
   }
 
-  async function press(data: string) {
+  async function press(data: string, userId = 1) {
     calls.length = 0;
     await bot.handleUpdate({
       update_id: updateId++,
       callback_query: {
         id: "cb",
-        from: user,
+        from: { id: userId, is_bot: false, first_name: `U${userId}` },
         chat_instance: "x",
         data,
-        message: { ...baseMessage(), text: "previous screen" },
+        message: { ...baseMessage(userId), text: "previous screen" },
       },
     } as never);
     return [...calls];
   }
 
-  return { bot, db, fetchMock, send, press };
+  return { bot, db, services, fetchMock, send, press };
 }
 
 export function textOf(call: SentCall | undefined): string {

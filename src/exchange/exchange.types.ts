@@ -1,7 +1,7 @@
+
 export const SUPPORTED_CURRENCIES = ["USD", "EUR", "AED", "SAR"] as const;
 export type CurrencyCode = (typeof SUPPORTED_CURRENCIES)[number];
 
-// CBS = official Central Bank of Syria rate, MARKET = parallel market (LiraScope field names).
 export const RATE_SOURCES = ["CBS", "MARKET"] as const;
 export type RateSource = (typeof RATE_SOURCES)[number];
 
@@ -20,7 +20,7 @@ export function isRateSide(value: string): value is RateSide {
   return (RATE_SIDES as readonly string[]).includes(value);
 }
 
-// All prices are NEW Syrian pounds per ONE unit of the foreign currency (LiraScope convention).
+// All prices are NEW Syrian pounds per ONE unit of foreign currency.
 export interface RateQuote {
   buy: number | null;
   sell: number | null;
@@ -29,11 +29,14 @@ export interface RateQuote {
   isCalculated: boolean;
 }
 
-export type RatesBySource = Record<RateSource, Partial<Record<CurrencyCode, RateQuote>>>;
+export type RatesBySource = Record<
+  RateSource,
+  Partial<Record<CurrencyCode, RateQuote>>
+>;
 
 export interface ExchangeSnapshot {
-  fetchedAtMs: number; // when WE downloaded it
-  apiTimestampUtc: string; // timestampUtc reported by the API
+  fetchedAtMs: number;
+  apiTimestampUtc: string;
   rates: RatesBySource;
 }
 
@@ -44,7 +47,11 @@ export interface SnapshotResult {
   freshness: Freshness;
 }
 
-export type ExchangeApiErrorKind = "network" | "timeout" | "http" | "invalid_response";
+export type ExchangeApiErrorKind =
+  | "network"
+  | "timeout"
+  | "http"
+  | "invalid_response";
 
 export class ExchangeApiError extends Error {
   readonly kind: ExchangeApiErrorKind;
@@ -64,7 +71,6 @@ export class ExchangeApiError extends Error {
   }
 }
 
-// Thrown when we have neither fresh data nor usable cached data.
 export class RatesUnavailableError extends Error {
   constructor(message = "Exchange rates are currently unavailable") {
     super(message);

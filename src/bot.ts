@@ -1,4 +1,5 @@
 import { Bot } from "grammy";
+import { registerAlertsHandlers } from "./alerts/alerts.handlers";
 import { registerCommands } from "./commands";
 import { registerExchangeHandlers } from "./exchange/exchange.handlers";
 import { registerHandlers } from "./handlers";
@@ -20,6 +21,7 @@ export function createBot(token: string, services: Services): Bot<MyContext> {
   registerCommands(bot);
   registerMenuHandlers(bot);
   registerExchangeHandlers(bot);
+  registerAlertsHandlers(bot);
   registerHandlers(bot);
 
   // أي خطأ داخل معالج ما بيوقف البوت، بس منسجّله

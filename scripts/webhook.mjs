@@ -15,14 +15,19 @@ if (!BOT_TOKEN) fail("Missing BOT_TOKEN in .env");
 async function callTelegram(method, body = {}) {
   let data;
   try {
-    const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    const response = await fetch(
+      `https://api.telegram.org/bot${BOT_TOKEN}/${method}`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      },
+    );
     data = await response.json();
   } catch (error) {
-    fail(`${method} failed: ${error instanceof Error ? error.message : "network error"}`);
+    fail(
+      `${method} failed: ${error instanceof Error ? error.message : "network error"}`,
+    );
   }
   if (!data.ok) fail(`${method} failed: ${data.description}`);
   return data.result;
@@ -43,12 +48,13 @@ if (action === "set") {
     drop_pending_updates: true,
   });
   await callTelegram("setMyCommands", {
-      commands: [
+    commands: [
       { command: "start", description: "القائمة الرئيسية" },
       { command: "rates", description: "أسعار الصرف" },
       { command: "calc", description: "حاسبة العملات" },
       { command: "help", description: "طريقة الاستخدام" },
       { command: "about", description: "عن البوت" },
+      { command: "alerts", description: "تنبيهات الأسعار" },
     ],
   });
   console.log("OK: webhook is set and commands are registered.");
@@ -60,7 +66,9 @@ if (action === "set") {
   console.log({
     url: info.url || "(none)",
     pending_update_count: info.pending_update_count,
-    last_error_date: info.last_error_date ? new Date(info.last_error_date * 1000).toISOString() : "(none)",
+    last_error_date: info.last_error_date
+      ? new Date(info.last_error_date * 1000).toISOString()
+      : "(none)",
     last_error_message: info.last_error_message ?? "(none)",
   });
 } else {

@@ -1,5 +1,7 @@
 import type { Bot } from "grammy";
 import type { MyContext } from "./types";
+import { formatAlertList } from "./alerts/alerts.formatter";
+import { alertsHomeKeyboard } from "./alerts/alerts.keyboards";
 import { calcCurrencyKeyboard, ratesMenuKeyboard } from "./exchange/exchange.keyboards";
 import { ABOUT_TEXT, HELP_TEXT, MAIN_MENU_TEXT, mainMenuKeyboard } from "./menu";
 
@@ -17,6 +19,20 @@ export function registerCommands(bot: Bot<MyContext>): void {
       parse_mode: "HTML",
       reply_markup: calcCurrencyKeyboard(),
     });
+  });
+
+  bot.command("alerts", async (ctx) => {
+    if (!ctx.from) return;
+    try {
+      const alerts = await ctx.services.alerts.list(ctx.from.id);
+      await ctx.reply(formatAlertList(alerts), {
+        parse_mode: "HTML",
+        reply_markup: alertsHomeKeyboard(alerts),
+      });
+    } catch (error) {
+      console.error("/alerts failed:", error instanceof Error ? error.name : "UnknownError");
+      await ctx.reply("⚠️ صار خطأ مؤقت. جرّب مرة ثانية بعد قليل.");
+    }
   });
 
   bot.command("help", async (ctx) => {
