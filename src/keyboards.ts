@@ -40,12 +40,13 @@ export function parseConvertCallback(data: string): ConvertCallback | null {
 
 // ---- لوحات الأزرار ----
 
-// الرسالة الترحيبية: اختيار الاتجاه ثم إرسال المبلغ
-export function directionKeyboard(): InlineKeyboard {
-  return new InlineKeyboard()
+// اختيار الاتجاه ثم إرسال المبلغ. withBack يضيف زر الرجوع للقائمة الرئيسية
+export function directionKeyboard(withBack = false): InlineKeyboard {
+  const keyboard = new InlineKeyboard()
     .text("من القديمة إلى الجديدة", directionCallbackData("oldToNew"))
     .row()
     .text("من الجديدة إلى القديمة", directionCallbackData("newToOld"));
+  return withBack ? keyboard.row().text("↩️ رجوع", "m:home") : keyboard;
 }
 
 // لما المستخدم يبعت مبلغ بدون ما يختار اتجاه: الاتجاه بيختاره بعد المبلغ
@@ -58,8 +59,7 @@ export function amountDirectionKeyboard(amount: DecimalAmount): InlineKeyboard {
 
 // زر عكس التحويل: نفس المبلغ بالاتجاه المعاكس
 export function reverseKeyboard(current: Direction, amount: DecimalAmount): InlineKeyboard {
-  return new InlineKeyboard().text(
-    "🔄 اعكس التحويل",
-    convertCallbackData(oppositeDirection(current), amount),
-  );
+  return new InlineKeyboard()
+    .text("🔄 اعكس التحويل", convertCallbackData(oppositeDirection(current), amount))
+    .text("🏠 القائمة", "m:home");
 }

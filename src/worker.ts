@@ -1,16 +1,24 @@
 import { webhookCallback } from "grammy";
 import { createBot } from "./bot";
+import type { Env } from "./env";
+import { createServices } from "./services";
+import type { D1DatabaseLike } from "./storage/database";
 
-// المتغيرات السرية اللي بتجي من Cloudflare (wrangler secret put ...)
-export interface Env {
-  BOT_TOKEN?: string;
-  WEBHOOK_SECRET?: string;
+interface Config {
+  botToken: string;
+  webhookSecret: string;
+  db: D1DatabaseLike;
 }
 
-function createHandler(botToken: string, secretToken: string) {
-  const bot = createBot(botToken);
+function createHandler(env: Env, config: Config) {
+  const services = createServices({
+    db: config.db,
+    apiKey: env.LIRASCOPE_API_KEY,
+    apiSecret: env.LIRASCOPE_API_SECRET,
+  });
+  const bot = createBot(config.botToken, services);
   // secretToken: تلغرام بيرسله مع كل طلب، وبنرفض أي طلب ما معه (حماية من الغرباء)
-  return webhookCallback(bot, "cloudflare-mod", { secretToken });
+  return webhookCallback(bot, "cloudflare-mod", { secretToken: config.webhookSecret });
 }
 
 // منحتفظ بالمعالج بين الطلبات طالما Cloudflare محتفظ بنفس النسخة شغّالة
@@ -23,12 +31,16 @@ export default {
       return new Response("Syrian currency bot is running.");
     }
 
-    if (!env.BOT_TOKEN || !env.WEBHOOK_SECRET) {
-      console.error("Missing BOT_TOKEN or WEBHOOK_SECRET secret.");
+    if (!env.BOT_TOKEN || !env.WEBHOOK_SECRET || !env.DB) {
+      console.error("Missing BOT_TOKEN / WEBHOOK_SECRET secret or the DB binding.");
       return new Response("Server is not configured.", { status: 500 });
     }
 
-    handler ??= createHandler(env.BOT_TOKEN, env.WEBHOOK_SECRET);
+    handler ??= createHandler(env, {
+      botToken: env.BOT_TOKEN,
+      webhookSecret: env.WEBHOOK_SECRET,
+      db: env.DB,
+    });
     return handler(request);
   },
 };

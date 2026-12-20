@@ -1,3 +1,9 @@
 name = "syrian-currency-bot"
 main = "src/worker.ts"
 compatibility_date = "2025-09-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hawwilha-db"
+database_id = "6d11c7f1-e9f6-4ce5-8c04-6e636bb27e17"
+migrations_dir = "migrations"

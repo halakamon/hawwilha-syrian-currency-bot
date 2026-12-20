@@ -1,14 +1,28 @@
 import { createBot } from "./bot";
 import { config } from "./config";
+import { createServices } from "./services";
+import { applyMigrations, createLocalD1 } from "./storage/sqlite-adapter";
 
+// Local development entry (long polling). On Cloudflare the entry point is worker.ts instead.
 async function main(): Promise<void> {
-  const bot = createBot(config.botToken);
+  // A local SQLite file stands in for Cloudflare D1 while developing.
+  const db = createLocalD1(".dev.sqlite");
+  applyMigrations(db);
+
+  const services = createServices({
+    db,
+    apiKey: process.env.LIRASCOPE_API_KEY,
+    apiSecret: process.env.LIRASCOPE_API_SECRET,
+  });
+  const bot = createBot(config.botToken, services);
 
   // ظهور الأوامر بقائمة تلغرام
   await bot.api.setMyCommands([
-    { command: "start", description: "ابدأ واختار اتجاه التحويل" },
+    { command: "start", description: "القائمة الرئيسية" },
+    { command: "rates", description: "أسعار الصرف" },
+    { command: "calc", description: "حاسبة العملات" },
     { command: "help", description: "طريقة الاستخدام" },
-    { command: "about", description: "عن البوت ومعامل التحويل" },
+    { command: "about", description: "عن البوت" },
   ]);
 
   // إيقاف نظيف عند Ctrl+C

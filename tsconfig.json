@@ -1,13 +1,12 @@
+
 {
   "compilerOptions": {
     "target": "es2022",
     "module": "nodenext",
     "strict": true,
-    "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
-    "rootDir": "./src",
-    "outDir": "./dist",
-    "types": ["node"]
+    "types": ["node"],
+    "noEmit": true
   },
-  "include": ["src"]
+  "include": ["src", "tests", "vitest.config.ts"]
 }

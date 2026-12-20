@@ -1,10 +1,5 @@
-import type { Context, SessionFlavor } from "grammy";
-import type { Direction } from "./converter/convert";
+import type { Context } from "grammy";
+import type { Services } from "./services";
 
-// البيانات اللي بنحفظها لكل محادثة (بالذاكرة فقط)
-export interface SessionData {
-  direction: Direction | null;
-}
-
-// نوع الـ ctx المستخدم بكل البوت: Context العادي + الجلسة
-export type MyContext = Context & SessionFlavor<SessionData>;
+// Our Context: the normal grammY Context plus the services (exchange rates, ...) created at startup.
+export type MyContext = Context & { services: Services };

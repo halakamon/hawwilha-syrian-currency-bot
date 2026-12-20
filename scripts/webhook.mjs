@@ -43,10 +43,12 @@ if (action === "set") {
     drop_pending_updates: true,
   });
   await callTelegram("setMyCommands", {
-    commands: [
-      { command: "start", description: "ابدأ واختار اتجاه التحويل" },
+      commands: [
+      { command: "start", description: "القائمة الرئيسية" },
+      { command: "rates", description: "أسعار الصرف" },
+      { command: "calc", description: "حاسبة العملات" },
       { command: "help", description: "طريقة الاستخدام" },
-      { command: "about", description: "عن البوت ومعامل التحويل" },
+      { command: "about", description: "عن البوت" },
     ],
   });
   console.log("OK: webhook is set and commands are registered.");
